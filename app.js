@@ -145,8 +145,6 @@ function showResult(index, staged) {
   state.log.unshift({ name: lastWinner, staged, time: Date.now() })
   state.log.length = Math.min(100, state.log.length)
   save()
-  $('mode').textContent = staged ? '演出用' : '通常抽選'
-  $('mode').classList.toggle('staged', staged)
   $('winner').textContent = lastWinner
   const color = colorAt(index, active.length)
   $('result').style.backgroundColor = color
@@ -301,12 +299,11 @@ $('hideBtn').onclick = () => {
 $('historyBtn').onclick = () => {
   openPanel('抽選履歴')
   if (!state.log.length) add(content, 'p', 'まだ抽選履歴がありません。')
-  for (const { name, staged, time } of state.log) {
+  for (const { name, time } of state.log) {
     const row = add(content, 'div', '', 'history')
     add(row, 'time', new Date(time).toLocaleString('ja-JP', {
       month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'
     }))
-    add(row, 'span', staged ? '演出用' : '通常抽選', staged ? 'badge staged' : 'badge')
     add(row, 'strong', name)
   }
   if (state.log.length) action('履歴をリセット', () => {
@@ -364,7 +361,7 @@ for (const [title, names] of Object.entries(presets)) {
 function openStaging() {
   if (spinning || panel.open || wheel.disabled) return
   openPanel('次回の演出設定')
-  add(content, 'p', '全員が了承した余興専用です。次の1回だけ指定した項目に止まり、結果と履歴に「演出用」と表示されます。')
+  add(content, 'p', '全員が了承した余興専用です。次の1回だけ指定した項目に止まります。')
   let chosen = nextPick
   namesOf(state.text).forEach((name, index) => {
     const label = add(content, 'label', '', 'row')
