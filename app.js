@@ -1,5 +1,5 @@
 import { initialAngle, colorAt, randomIndex, stopAngle, paintWheel, animate, enableAudio, tone, celebrate } from './wheel.js'
-import { defaultTitle, presets, namesOf, validSettings, encodeSettings, decodeSettings } from './settings.js'
+import { defaultTitle, presets, namesOf, validSettings, encodeSettings, decodeSettings } from './settings.js?v=4'
 
 const $ = id => document.getElementById(id)
 const wheel = $('wheel')
@@ -8,7 +8,7 @@ const items = $('items')
 const panel = $('panel')
 const storageKey = 'roulette-v1'
 const state = {
-  title: defaultTitle, text: presets['デフォルト'].join('\n'),
+  title: defaultTitle, text: presets['デフォルトホイール'].join('\n'),
   hidden: [], sound: true, log: []
 }
 let active = []
@@ -63,21 +63,20 @@ function dismiss() {
   lastWinner = null
 }
 
-function drawDots() {
-  let index = 0
-  const dots = document.createDocumentFragment()
-  for (const line of items.value.split('\n')) {
-    const dot = document.createElement('i')
-    if (!line.trim()) dot.className = 'empty'
-    else if (state.hidden.includes(line.trim())) dot.className = 'muted'
-    else dot.style.setProperty('--color', colorAt(index++, active.length))
-    dots.append(dot)
+// Mirror only excluded lines so the native textarea stays directly editable.
+function markExclusions() {
+  const marks = document.createDocumentFragment()
+  if (state.hidden.length) {
+    for (const line of items.value.split('\n')) {
+      if (state.hidden.includes(line.trim())) add(marks, 'span', line)
+      else add(marks, 'br')
+    }
   }
-  $('dots').replaceChildren(dots)
+  $('strikes').replaceChildren(marks)
   syncScroll()
 }
 function syncScroll() {
-  $('dots').style.transform = 'translateY(-' + items.scrollTop + 'px)'
+  $('strikes').style.transform = 'translate(' + -items.scrollLeft + 'px,' + -items.scrollTop + 'px)'
 }
 items.addEventListener('scroll', syncScroll)
 
@@ -115,7 +114,7 @@ function update() {
   angle = initialAngle
   canvas.style.transform = 'rotate(' + angle + 'deg)'
   paintWheel(canvas, names.length <= 100 ? active.map(row => row.name) : [])
-  drawDots()
+  markExclusions()
   $('heading').textContent = document.title = state.title
   updateControls()
 }

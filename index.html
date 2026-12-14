@@ -4,9 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#343a40">
+  <meta name="apple-mobile-web-app-title" content="ルーレット">
   <title>Web ルーレット</title>
-  <link rel="stylesheet" href="./style.css?v=3">
-  <script type="module" src="./app.js?v=3"></script>
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/roulette-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/roulette-180.png">
+  <link rel="manifest" href="./site.webmanifest">
+  <link rel="stylesheet" href="./style.css?v=4">
+  <script type="module" src="./app.js?v=4"></script>
 </head>
 <body id="top">
   <header>
@@ -41,7 +45,7 @@
             <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" pathLength="100"/></svg>
           </span>
           <span id="arrow"></span>
-          <span id="hint"><span>タップ</span><span>クリック</span>して<br>回転させる</span>
+          <span id="hint">クリックして回転させる</span>
         </button>
         <div class="actions">
           <button class="primary" id="start">開始</button>
@@ -54,21 +58,18 @@
         <div class="toolbar">
           <button id="titleBtn">タイトル</button>
           <button id="editBtn">編集</button>
-          <button id="hideBtn">非表示…</button>
+          <button id="hideBtn">非表示...</button>
         </div>
         <div class="field">
-          <div id="dots" aria-hidden="true"></div>
           <textarea id="items" rows="9" wrap="off" spellcheck="false" autocapitalize="off"
             aria-label="項目（1行に1つ、最大100項目）" placeholder="1行に1つずつ入力"></textarea>
+          <div id="strikes" aria-hidden="true"></div>
         </div>
         <div class="meta">
           <span>1行に1つずつ入力</span>
           <span id="count"></span>
         </div>
-        <div class="samples">
-          <h2>テンプレート</h2>
-          <div id="presets"></div>
-        </div>
+        <div id="presets" role="group" aria-label="テンプレート"></div>
         <p class="help">同じ名前を2行に入力すると、当たる確率が2倍になります。当選した項目は一時的に隠せます。</p>
       </section>
     </div>
