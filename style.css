@@ -100,14 +100,34 @@ h1 {
 #hub, #hint, #arrow { position: absolute; top: 50%; transform: translate(-50%,-50%); }
 #hub {
   left: 50%;
-  width: 5.6%;
+  width: clamp(96px, 30%, 120px);
   aspect-ratio: 1;
-  background: white;
-  box-shadow: 0 1px 4px #0006, 0 0 0 1px #0002;
   border-radius: 50%;
   touch-action: none;
 }
-#hub::before { content: ""; position: absolute; inset: -16px; border-radius: 50%; }
+#hub::before {
+  content: "";
+  position: absolute;
+  inset: 39%;
+  background: white;
+  box-shadow: 0 1px 4px #0006, 0 0 0 1px #0002;
+  border-radius: 50%;
+}
+#hub svg {
+  display: none;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  fill: #ffffff30;
+  stroke: #005ed5;
+  stroke-width: 6;
+  stroke-dasharray: 100;
+  filter: drop-shadow(0 0 2px white);
+  pointer-events: none;
+}
+#hub.holding svg { display: block; }
+#hub.holding circle { animation: holdProgress var(--hold-time) linear; }
+@keyframes holdProgress { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 #arrow {
   left: 100%;
   width: 7%;
