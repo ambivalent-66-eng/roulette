@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#343a40">
+  <title>Web ルーレット</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body id="top">
+  <header>
+    <nav aria-label="メイン">
+      <a href="#top" aria-label="先頭へ" class="home">
+        <svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 11 12 2l5 4.5V4h3v5l2 2v2h-2v9h-6v-7h-4v7H4v-9H2z"/></svg>
+      </a>
+      <a href="#top" class="current">ルーレット</a>
+      <button id="historyBtn">
+        <svg viewBox="0 0 24 24"><path d="M3 5v5h5M3 10a9 9 0 1 1 1 7M12 7v5l3 2"/></svg>履歴
+      </button>
+      <button id="sound" aria-pressed="true" aria-label="効果音">
+        <svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m17 10 5 5m0-5-5 5"/></svg>
+        <span>効果音</span>
+      </button>
+      <button id="shareBtn">
+        <svg viewBox="0 0 24 24"><path d="M12 15V2m-4 4 4-4 4 4M7 9H4v13h16V9h-3"/></svg>共有
+      </button>
+    </nav>
+  </header>
+  <main>
+    <p id="warning" role="status" hidden></p>
+    <h1><button id="heading">Web ルーレット</button></h1>
+    <div class="layout">
+      <section class="stage" aria-label="抽選">
+        <button id="result" aria-live="polite" hidden>
+          <span id="mode"></span><strong id="winner"></strong><span aria-hidden="true">×</span>
+        </button>
+        <button id="wheel" aria-label="ルーレットを回す">
+          <canvas width="1440" height="1440"></canvas>
+          <span id="hub"></span>
+          <span id="arrow"></span>
+          <span id="hint"><span>タップ</span><span>クリック</span>して<br>回転させる</span>
+        </button>
+        <div class="actions">
+          <button class="primary" id="start">開始</button>
+          <button id="reset" disabled>リセット</button>
+        </div>
+        <button class="danger" id="exclude" hidden>当選項目を隠す</button>
+        <p id="notice" role="status"></p>
+      </section>
+      <section class="editor" aria-label="項目の設定">
+        <div class="toolbar">
+          <button id="titleBtn">タイトル</button>
+          <button id="editBtn">編集</button>
+          <button id="hideBtn">非表示…</button>
+        </div>
+        <div class="field">
+          <div id="dots" aria-hidden="true"></div>
+          <textarea id="items" rows="9" wrap="off" spellcheck="false" autocapitalize="off"
+            aria-label="項目（1行に1つ、最大100項目）" placeholder="1行に1つずつ入力"></textarea>
+        </div>
+        <div class="meta">
+          <span>1行に1つずつ入力</span>
+          <span id="count"></span>
+        </div>
+        <div class="samples">
+          <h2>テンプレート</h2>
+          <div id="presets"></div>
+        </div>
+        <p class="help">同じ名前を2行に入力すると、当たる確率が2倍になります。当選した項目は一時的に隠せます。</p>
+      </section>
+    </div>
+    <noscript>JavaScriptを有効にしてください。</noscript>
+  </main>
+
+  <dialog id="panel" aria-labelledby="panelTitle">
+    <form method="dialog">
+      <div class="dialogHead">
+        <h2 id="panelTitle"></h2>
+        <button type="button" id="close" aria-label="閉じる">×</button>
+      </div>
+      <div id="content"></div>
+      <div id="buttons"></div>
+    </form>
+  </dialog>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+</body>
+</html>
