@@ -388,35 +388,92 @@ function openStaging() {
   confirmPick.disabled = chosen === null
 }
 
-let hold
+const hub = $('hub')
+const holdTime = 3000
+hub.style.setProperty('--hold-time', holdTime + 'ms')
+let hold = null
 let suppressClick = false
+
 function cancelHold() {
   clearTimeout(hold?.timer)
   hold = null
+  hub.classList.remove('holding')
 }
-wheel.oncontextmenu = e => e.preventDefault()
-wheel.onpointerdown = e => {
-  if (!e.isPrimary || e.button !== 0 || spinning) return
+
+function completeHold() {
+  if (!hold) return
+  suppressClick = true
+  cancelHold()
+  openStaging()
+}
+
+function beginHold(point) {
+  cancelHold()
   suppressClick = false
-  if (e.target !== $('hub')) return
-  hold = {
-    x: e.clientX, y: e.clientY, id: e.pointerId,
-    timer: setTimeout(() => {
-      suppressClick = true
-      cancelHold()
-      openStaging()
-    }, 3000)
-  }
-  wheel.setPointerCapture(e.pointerId)
+  if (spinning || wheel.disabled || panel.open) return
+  // Safari can report the button as the target even for a press on a child.
+  const rect = hub.getBoundingClientRect()
+  const x = rect.left + rect.width / 2
+  const y = rect.top + rect.height / 2
+  const radius = rect.width / 2
+  if (Math.hypot(point.clientX - x, point.clientY - y) > radius) return
+  $('hint').hidden = true
+  hub.classList.add('holding')
+  hold = { x, y, radius, started: performance.now(), timer: setTimeout(completeHold, holdTime) }
 }
-wheel.onpointermove = e => {
-  if (hold?.id === e.pointerId && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 14) {
+
+function moveHold(point) {
+  if (hold && Math.hypot(point.clientX - hold.x, point.clientY - hold.y) > hold.radius + 12) {
     suppressClick = true
     cancelHold()
   }
 }
-wheel.onpointerup = wheel.onpointercancel = wheel.onlostpointercapture = cancelHold
+
+function endHold() {
+  if (!hold) return
+  const elapsed = performance.now() - hold.started
+  // A mobile browser can defer the timer until the finger lifts.
+  if (elapsed >= holdTime) return completeHold()
+  suppressClick = elapsed >= 500
+  cancelHold()
+}
+
+// Handle touch directly so iOS callouts and lost pointer capture cannot
+// interrupt a stationary press. Leave scrolling outside the hub alone.
+wheel.addEventListener('touchstart', e => {
+  if (e.touches.length !== 1) return cancelHold()
+  beginHold(e.touches[0])
+  if (hold) e.preventDefault()
+}, { passive: false })
+wheel.addEventListener('touchmove', e => {
+  if (e.touches.length === 1) moveHold(e.touches[0])
+  else cancelHold()
+})
+wheel.addEventListener('touchend', e => {
+  if (!hold) return
+  e.preventDefault()
+  endHold()
+  if (!suppressClick) spin()
+}, { passive: false })
+wheel.addEventListener('touchcancel', cancelHold)
+
+wheel.oncontextmenu = e => e.preventDefault()
+wheel.onpointerdown = e => {
+  if (e.pointerType === 'touch' || !e.isPrimary || e.button !== 0) return
+  beginHold(e)
+  if (hold) wheel.setPointerCapture(e.pointerId)
+}
+wheel.onpointermove = e => {
+  if (e.pointerType !== 'touch') moveHold(e)
+}
+wheel.onpointerup = e => {
+  if (e.pointerType !== 'touch') endHold()
+}
+wheel.onpointercancel = wheel.onlostpointercapture = e => {
+  if (e.pointerType !== 'touch') cancelHold()
+}
 window.addEventListener('blur', cancelHold)
+document.addEventListener('visibilitychange', cancelHold)
 wheel.onclick = e => {
   if (!suppressClick || e.detail === 0) spin()
   suppressClick = false
