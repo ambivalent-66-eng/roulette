@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { randomIndex, stopAngle, colorAt } from '../wheel.js'
+import { randomIndex, stopAngle, colorAt, chooseWinner } from '../wheel.js'
 import { namesOf, encodeSettings, decodeSettings } from '../settings.js'
 
 test('all 5,049 possible stops land at the center of the chosen slice', () => {
@@ -58,5 +58,40 @@ test('reject malformed and over-limit links', () => {
   for (const sep of ['\n','\r']) {
     const hash = encodeSettings({title: '多すぎる', text: Array(101).fill('A').join(sep), hidden: []})
     assert.throws(() => decodeSettings(hash))
+  }
+})
+
+test('only the visible hiragana あお wins, even with a pending pick or hidden earlier rows', () => {
+  const active = namesOf('赤\n白\n青\n　 あお　\n緑')
+    .map((name, index) => ({ name, index }))
+    .filter(row => row.name !== '白')
+  for (const pick of [null, 0, 4, null]) {
+    assert.deepEqual(chooseWinner(active, pick), { index: 2, staged: true })
+  }
+})
+
+test('duplicate あお entries are picked by their visible positions', t => {
+  const active = ['あお', 'あおい', 'アオ', 'あお', '青'].map((name, index) => ({ name, index }))
+  let value = 0
+  t.mock.method(crypto, 'getRandomValues', word => {
+    word[0] = value++
+    return word
+  })
+  for (const index of [0, 3, 0, 3]) {
+    assert.deepEqual(chooseWinner(active, null), { index, staged: true })
+  }
+})
+
+test('near matches and excluded あお leave random and one-shot draws available', t => {
+  const active = ['青', 'あお', 'アオ', 'あおい', '1あお'].map((name, index) => ({ name, index }))
+    .filter(row => row.name !== 'あお')
+  let value = 0
+  t.mock.method(crypto, 'getRandomValues', word => {
+    word[0] = value++
+    return word
+  })
+  assert.deepEqual(chooseWinner(active, 3), { index: 2, staged: true })
+  for (const index of [0, 1, 2, 3]) {
+    assert.deepEqual(chooseWinner(active, null), { index, staged: false })
   }
 })

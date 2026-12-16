@@ -1,4 +1,4 @@
-import { initialAngle, colorAt, randomIndex, stopAngle, paintWheel, animate, enableAudio, tone, celebrate } from './wheel.js'
+import { initialAngle, colorAt, aoSlots, chooseWinner, stopAngle, paintWheel, animate, enableAudio, tone, celebrate } from './wheel.js?v=5'
 import { defaultTitle, presets, namesOf, validSettings, encodeSettings, decodeSettings } from './settings.js?v=4'
 
 const $ = id => document.getElementById(id)
@@ -93,8 +93,6 @@ function updateControls() {
   $('start').textContent = spinning ? '回転中…' : '開始'
   $('sound').setAttribute('aria-pressed', String(state.sound))
   $('sound').title = state.sound ? '効果音オン' : '効果音オフ'
-  $('notice').textContent = invalid ? '100項目までです。超過分を削除すると保存されます。'
-    : active.length < 2 ? '抽選には表示中の項目が2つ以上必要です。' : ''
   $('count').textContent = (state.hidden.length ? '表示中 ' + active.length + ' ／ ' : '') + total + ' / 100 項目'
   for (const button of $('presets').children) {
     button.classList.toggle('active', presets[button.textContent].join('\n') === items.value)
@@ -110,7 +108,12 @@ function update() {
     save()
   }
   active = names.map((name, index) => ({ name, index })).filter(row => !state.hidden.includes(row.name))
-  if (!active.some(row => row.index === nextPick)) nextPick = null
+  const fixed = aoSlots(active).length > 0
+  if (fixed || !active.some(row => row.index === nextPick)) nextPick = null
+  $('notice').textContent = names.length > 100 ? '100項目までです。超過分を削除すると保存されます。'
+    : active.length < 2 ? '抽選には表示中の項目が2つ以上必要です。'
+    : fixed ? '「あお」がある間は毎回「あお」に止まります。' : ''
+  $('oddsHelp').hidden = fixed
   angle = initialAngle
   canvas.style.transform = 'rotate(' + angle + 'deg)'
   paintWheel(canvas, names.length <= 100 ? active.map(row => row.name) : [])
@@ -157,9 +160,7 @@ function showResult(index, staged) {
 
 function spin() {
   if (spinning || panel.open || $('start').disabled) return
-  const selected = active.findIndex(row => row.index === nextPick)
-  const staged = selected >= 0
-  const index = staged ? selected : randomIndex(active.length)
+  const { index, staged } = chooseWinner(active, nextPick)
   nextPick = null
   spinning = true
   dismiss()
@@ -360,6 +361,11 @@ for (const [title, names] of Object.entries(presets)) {
 function openStaging() {
   if (spinning || panel.open || wheel.disabled) return
   openPanel('次回の演出設定')
+  if (aoSlots(active).length) {
+    add(content, 'p', '毎回「あお」に止まります。別の項目を指定するには、先に「あお」を非表示にするか削除してください。')
+    action('閉じる', () => panel.close())
+    return
+  }
   add(content, 'p', '全員が了承した余興専用です。次の1回だけ指定した項目に止まります。')
   let chosen = nextPick
   namesOf(state.text).forEach((name, index) => {

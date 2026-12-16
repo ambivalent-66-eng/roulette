@@ -17,6 +17,22 @@ export function randomIndex(count) {
   return word[0] % count
 }
 
+// These positions refer to the visible wheel, not the original input lines.
+export function aoSlots(active) {
+  return active.flatMap(({ name }, slot) => name === 'あお' ? [slot] : [])
+}
+
+export function chooseWinner(active, nextPick) {
+  const slots = aoSlots(active)
+  if (slots.length) {
+    const index = slots.length === 1 ? slots[0] : slots[randomIndex(slots.length)]
+    return { index, staged: true }
+  }
+  const selected = active.findIndex(row => row.index === nextPick)
+  if (selected >= 0) return { index: selected, staged: true }
+  return { index: randomIndex(active.length), staged: false }
+}
+
 export function stopAngle(index, count) {
   return 360 - (index + 0.5) * 360 / count
 }
