@@ -108,12 +108,9 @@ function update() {
     save()
   }
   active = names.map((name, index) => ({ name, index })).filter(row => !state.hidden.includes(row.name))
-  const fixed = aoSlots(active).length > 0
-  if (fixed || !active.some(row => row.index === nextPick)) nextPick = null
+  if (aoSlots(active).length || !active.some(row => row.index === nextPick)) nextPick = null
   $('notice').textContent = names.length > 100 ? '100項目までです。超過分を削除すると保存されます。'
-    : active.length < 2 ? '抽選には表示中の項目が2つ以上必要です。'
-    : fixed ? '「あお」がある間は毎回「あお」に止まります。' : ''
-  $('oddsHelp').hidden = fixed
+    : active.length < 2 ? '抽選には表示中の項目が2つ以上必要です。' : ''
   angle = initialAngle
   canvas.style.transform = 'rotate(' + angle + 'deg)'
   paintWheel(canvas, names.length <= 100 ? active.map(row => row.name) : [])
